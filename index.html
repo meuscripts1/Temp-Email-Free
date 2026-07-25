@@ -321,17 +321,13 @@
   <div class="container">
     <header>
       <h1>Temp Mail BR</h1>
-      <p>E-mail temporário • Vários provedores • Caixa muda conforme o e-mail selecionado</p>
+      <p>E-mail temporário • Catchmail + Guerrilla Mail</p>
     </header>
 
     <div class="top-actions">
       <select class="domain-select" id="domainSelect">
         <option value="catchmail.io">catchmail.io</option>
-        <option value="sharklasers.com">sharklasers.com</option>
-        <option value="guerrillamail.com">guerrillamail.com</option>
-        <option value="grr.la">grr.la</option>
-        <option value="pokemail.net">pokemail.net</option>
-        <option value="spam4.me">spam4.me</option>
+        <option value="guerrilla">Guerrilla Mail (aleatório)</option>
       </select>
 
       <button class="btn btn-primary" onclick="addNewEmail()">+ Novo E-mail</button>
@@ -351,7 +347,7 @@
     </div>
 
     <footer>
-      Catchmail + Guerrilla Mail • A caixa muda automaticamente conforme o e-mail selecionado
+      Catchmail + Guerrilla Mail
     </footer>
   </div>
 
@@ -387,11 +383,6 @@
     const GUERRILLA_API = 'https://api.guerrillamail.com/ajax.php';
     const DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
-    const GUERRILLA_DOMAINS = [
-      'sharklasers.com', 'guerrillamail.com', 'grr.la',
-      'pokemail.net', 'spam4.me', 'guerrillamail.net', 'guerrillamail.org'
-    ];
-
     let emails = [];
     let activeId = null;
     let deleteTargetId = null;
@@ -424,16 +415,15 @@
     }
 
     function randomName() {
+      // Nome bem mais aleatório para evitar repetição
       const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
       let name = '';
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 12; i++) {
         name += chars[Math.floor(Math.random() * chars.length)];
       }
+      // adiciona um pedaço do timestamp para garantir unicidade
+      name += Date.now().toString(36).slice(-4);
       return name;
-    }
-
-    function isGuerrilla(domain) {
-      return GUERRILLA_DOMAINS.includes(domain);
     }
 
     async function fetchWithProxy(url) {
@@ -444,16 +434,16 @@
     }
 
     async function addNewEmail() {
-      const selectedDomain = document.getElementById('domainSelect').value;
+      const selected = document.getElementById('domainSelect').value;
       const id = Date.now().toString() + Math.random().toString(36).slice(2, 7);
       const local = randomName();
-      let address = local + '@' + selectedDomain;
+      let address = local + '@catchmail.io';
       let sidToken = null;
       let provider = 'catchmail';
-      let finalDomain = selectedDomain;
+      let finalDomain = 'catchmail.io';
 
       try {
-        if (isGuerrilla(selectedDomain)) {
+        if (selected === 'guerrilla') {
           const data = await fetchWithProxy(`${GUERRILLA_API}?f=get_email_address&lang=en`);
           sidToken = data.sid_token;
 
@@ -467,6 +457,10 @@
           }
           
           provider = 'guerrilla';
+        } else {
+          address = local + '@catchmail.io';
+          finalDomain = 'catchmail.io';
+          provider = 'catchmail';
         }
 
         emails.unshift({
@@ -479,13 +473,6 @@
         });
 
         activeId = id;
-
-        // Atualiza o seletor para o domínio real
-        const select = document.getElementById('domainSelect');
-        if ([...select.options].some(opt => opt.value === finalDomain)) {
-          select.value = finalDomain;
-        }
-
         saveState();
         renderEmails();
         refreshInbox(true);
@@ -504,8 +491,10 @@
       const email = emails.find(e => e.id === id);
       if (email) {
         const select = document.getElementById('domainSelect');
-        if ([...select.options].some(opt => opt.value === email.domain)) {
-          select.value = email.domain;
+        if (email.provider === 'guerrilla') {
+          select.value = 'guerrilla';
+        } else {
+          select.value = 'catchmail.io';
         }
       }
 
@@ -554,7 +543,7 @@
         list.innerHTML = `
           <div class="empty" style="padding: 30px; background: var(--card); border-radius: 16px; border: 1px solid var(--border);">
             Nenhum e-mail ainda.<br>
-            Escolha um domínio e clique em <strong>+ Novo E-mail</strong>
+            Escolha um provedor e clique em <strong>+ Novo E-mail</strong>
           </div>`;
         return;
       }
