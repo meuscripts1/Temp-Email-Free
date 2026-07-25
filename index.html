@@ -330,7 +330,6 @@
         <option value="sharklasers.com">sharklasers.com</option>
         <option value="guerrillamail.com">guerrillamail.com</option>
         <option value="grr.la">grr.la</option>
-        <option value="guerrillamailblock.com">guerrillamailblock.com</option>
         <option value="pokemail.net">pokemail.net</option>
         <option value="spam4.me">spam4.me</option>
       </select>
@@ -388,11 +387,9 @@
     const GUERRILLA_API = 'https://api.guerrillamail.com/ajax.php';
     const DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
-    // Domínios do Guerrilla Mail
     const GUERRILLA_DOMAINS = [
       'sharklasers.com', 'guerrillamail.com', 'grr.la',
-      'guerrillamailblock.com', 'pokemail.net', 'spam4.me',
-      'guerrillamail.net', 'guerrillamail.org'
+      'pokemail.net', 'spam4.me', 'guerrillamail.net', 'guerrillamail.org'
     ];
 
     let emails = [];
@@ -446,81 +443,75 @@
       return res.json();
     }
 
-    // ===== Criar e-mail =====
     async function addNewEmail() {
-  const selectedDomain = document.getElementById('domainSelect').value;
-  const id = Date.now().toString() + Math.random().toString(36).slice(2, 7);
-  const local = randomName();
-  let address = local + '@' + selectedDomain;
-  let sidToken = null;
-  let provider = 'catchmail';
-  let finalDomain = selectedDomain;
+      const selectedDomain = document.getElementById('domainSelect').value;
+      const id = Date.now().toString() + Math.random().toString(36).slice(2, 7);
+      const local = randomName();
+      let address = local + '@' + selectedDomain;
+      let sidToken = null;
+      let provider = 'catchmail';
+      let finalDomain = selectedDomain;
 
-  try {
-    if (isGuerrilla(selectedDomain)) {
-      // Cria sessão no Guerrilla
-      const data = await fetchWithProxy(`${GUERRILLA_API}?f=get_email_address&lang=en`);
-      sidToken = data.sid_token;
+      try {
+        if (isGuerrilla(selectedDomain)) {
+          const data = await fetchWithProxy(`${GUERRILLA_API}?f=get_email_address&lang=en`);
+          sidToken = data.sid_token;
 
-      // Tenta definir o nome
-      await fetchWithProxy(`${GUERRILLA_API}?f=set_email_user&email_user=${local}&sid_token=${sidToken}`);
+          await fetchWithProxy(`${GUERRILLA_API}?f=set_email_user&email_user=${local}&sid_token=${sidToken}`);
 
-      // Pega o e-mail real que a API devolveu
-      const check = await fetchWithProxy(`${GUERRILLA_API}?f=get_email_address&sid_token=${sidToken}`);
-      
-      if (check.email_addr) {
-        address = check.email_addr;
-        finalDomain = address.split('@')[1]; // pega o domínio real que a API deu
+          const check = await fetchWithProxy(`${GUERRILLA_API}?f=get_email_address&sid_token=${sidToken}`);
+          
+          if (check.email_addr) {
+            address = check.email_addr;
+            finalDomain = address.split('@')[1];
+          }
+          
+          provider = 'guerrilla';
+        }
+
+        emails.unshift({
+          id,
+          address,
+          createdAt: Date.now(),
+          domain: finalDomain,
+          provider,
+          sidToken
+        });
+
+        activeId = id;
+
+        // Atualiza o seletor para o domínio real
+        const select = document.getElementById('domainSelect');
+        if ([...select.options].some(opt => opt.value === finalDomain)) {
+          select.value = finalDomain;
+        }
+
+        saveState();
+        renderEmails();
+        refreshInbox(true);
+        startAutoRefresh();
+
+      } catch (err) {
+        console.error(err);
+        alert('Erro ao criar e-mail. Tente novamente.');
       }
-      
-      provider = 'guerrilla';
     }
-
-    emails.unshift({
-      id,
-      address,
-      createdAt: Date.now(),
-      domain: finalDomain,      // agora salva o domínio real
-      provider,
-      sidToken
-    });
-
-    activeId = id;
-
-    // Atualiza o seletor para o domínio que realmente foi gerado
-    const select = document.getElementById('domainSelect');
-    if ([...select.options].some(opt => opt.value === finalDomain)) {
-      select.value = finalDomain;
-    }
-
-    saveState();
-    renderEmails();
-    refreshInbox(true);
-    startAutoRefresh();
-
-  } catch (err) {
-    console.error(err);
-    alert('Erro ao criar e-mail. Tente novamente.');
-  }
-}
 
     function selectEmail(id) {
-  activeId = id;
-  saveState();
+      activeId = id;
+      saveState();
 
-  // Atualiza o seletor de domínio para o domínio do e-mail clicado
-  const email = emails.find(e => e.id === id);
-  if (email) {
-    const select = document.getElementById('domainSelect');
-    const optionExists = [...select.options].some(opt => opt.value === email.domain);
-    if (optionExists) {
-      select.value = email.domain;
+      const email = emails.find(e => e.id === id);
+      if (email) {
+        const select = document.getElementById('domainSelect');
+        if ([...select.options].some(opt => opt.value === email.domain)) {
+          select.value = email.domain;
+        }
+      }
+
+      renderEmails();
+      refreshInbox(true);
     }
-  }
-
-  renderEmails();
-  refreshInbox(true);
-}
 
     function askDelete(id, event) {
       event.stopPropagation();
@@ -636,7 +627,6 @@
       });
     }
 
-    // ===== Caixa de entrada (muda conforme o e-mail selecionado) =====
     async function refreshInbox(force = false) {
       if (isRefreshing && !force) return;
 
@@ -659,7 +649,6 @@
         let messages = [];
 
         if (email.provider === 'catchmail') {
-          // Catchmail
           const data = await fetchWithProxy(`${CATCHMAIL_API}/mailbox?address=${encodeURIComponent(email.address)}`);
           messages = (data.messages || []).map(m => ({
             id: m.id,
@@ -668,7 +657,6 @@
             date: m.date
           }));
         } else {
-          // Guerrilla Mail
           if (!email.sidToken) throw new Error('Sem token');
           
           const data = await fetchWithProxy(`${GUERRILLA_API}?f=check_email&sid_token=${email.sidToken}&seq=0`);
@@ -722,7 +710,6 @@
           bodyText = msg.body?.text || '';
           bodyHtml = msg.body?.html || '';
         } else {
-          // Guerrilla
           const msg = await fetchWithProxy(`${GUERRILLA_API}?f=fetch_email&sid_token=${email.sidToken}&email_id=${id}`);
           subject = msg.mail_subject || '(sem assunto)';
           from = msg.mail_from || 'Desconhecido';
