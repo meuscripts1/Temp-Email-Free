@@ -359,8 +359,8 @@
   </div>
 
   <script>
-    // Novo proxy
-    const PROXY = 'https://api.allorigins.win/raw?url=';
+    // Proxy mais estável
+    const PROXY = 'https://corsproxy.org/?';
     const API = 'https://api.catchmail.io/api/v1';
     const DOMAIN = 'catchmail.io';
     const DURATION_MS = 7 * 24 * 60 * 60 * 1000;
@@ -407,10 +407,30 @@
     }
 
     async function fetchWithProxy(url) {
-      const proxyUrl = PROXY + encodeURIComponent(url);
-      const res = await fetch(proxyUrl);
-      if (!res.ok) throw new Error('Erro na requisição');
-      return res.json();
+      try {
+        const proxyUrl = PROXY + encodeURIComponent(url);
+        const res = await fetch(proxyUrl, {
+          method: 'GET',
+          headers: {
+            'Accept': 'application/json'
+          }
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const text = await res.text();
+        try {
+          return JSON.parse(text);
+        } catch (e) {
+          console.error('Resposta não é JSON:', text.substring(0, 200));
+          throw new Error('Resposta inválida do servidor');
+        }
+      } catch (err) {
+        console.error('Erro no fetchWithProxy:', err);
+        throw err;
+      }
     }
 
     function addNewEmail() {
@@ -572,7 +592,7 @@
       try {
         const data = await fetchWithProxy(`${API}/mailbox?address=${encodeURIComponent(email.address)}`);
 
-        if (!data.messages || data.messages.length === 0) {
+        if (!data || !data.messages || data.messages.length === 0) {
           list.innerHTML = `<div class="empty">Nenhuma mensagem ainda.<br><br>
           <small>E-mails podem demorar de 30 segundos até alguns minutos para aparecer.<br>
           Continue atualizando.</small></div>`;
@@ -590,7 +610,11 @@
       } catch (err) {
         console.error(err);
         status.textContent = 'Erro ao atualizar • ' + email.address;
-        list.innerHTML = `<div class="empty">Erro ao carregar mensagens.<br>Tente atualizar novamente.</div>`;
+        list.innerHTML = `<div class="empty">
+          Erro ao carregar mensagens.<br><br>
+          <small>O proxy pode estar instável no momento.<br>
+          Tente clicar em "Atualizar Agora" novamente em alguns segundos.</small>
+        </div>`;
       } finally {
         isRefreshing = false;
       }
@@ -617,7 +641,7 @@
 
         document.getElementById('modal').classList.add('active');
       } catch (err) {
-        alert('Erro ao abrir a mensagem');
+        alert('Erro ao abrir a mensagem. Tente novamente.');
       }
     }
 
@@ -627,7 +651,7 @@
 
     function startAutoRefresh() {
       if (refreshInterval) clearInterval(refreshInterval);
-      refreshInterval = setInterval(() => refreshInbox(false), 5000);
+      refreshInterval = setInterval(() => refreshInbox(false), 6000);
     }
 
     function escapeHtml(text) {
