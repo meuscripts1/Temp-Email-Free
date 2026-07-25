@@ -50,25 +50,49 @@
 
     header p { color: var(--muted); font-size: 0.95rem; }
 
-    .email-box {
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .email-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .email-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 22px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+      padding: 18px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .email-card:hover {
+      border-color: #3f3f55;
+    }
+
+    .email-card.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
     }
 
     .email-display {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       background: #121218;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 18px;
-      margin-bottom: 14px;
-      font-size: 1.15rem;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 1.05rem;
       font-weight: 500;
       word-break: break-all;
     }
@@ -81,17 +105,17 @@
     .timer-box {
       background: #121218;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
     }
 
     .timer-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
-      font-size: 0.9rem;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
     }
 
     .timer-label { color: var(--muted); }
@@ -105,7 +129,7 @@
     .timer-value.danger { color: var(--danger); }
 
     .progress-bar {
-      height: 6px;
+      height: 5px;
       background: #2a2a35;
       border-radius: 99px;
       overflow: hidden;
@@ -121,22 +145,28 @@
     .progress-fill.warning { background: linear-gradient(90deg, #f59e0b, #ef4444); }
     .progress-fill.danger { background: var(--danger); }
 
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 10px 18px;
+      gap: 6px;
+      padding: 9px 14px;
       border: none;
-      border-radius: 10px;
-      font-size: 0.95rem;
+      border-radius: 9px;
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
     }
 
     .btn-primary { background: var(--primary); color: white; }
-    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-primary:hover { background: var(--primary-hover); }
 
     .btn-secondary {
       background: #2a2a35;
@@ -146,12 +176,8 @@
     .btn-secondary:hover { background: #34344a; }
 
     .btn-success { background: var(--success); color: white; }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover { background: #dc2626; }
 
     .inbox {
       background: var(--card);
@@ -193,6 +219,48 @@
       color: var(--muted);
     }
 
+    /* Modal de confirmação */
+    .confirm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 16px;
+    }
+
+    .confirm-overlay.active { display: flex; }
+
+    .confirm-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .confirm-box h3 {
+      margin-bottom: 8px;
+      font-size: 1.15rem;
+    }
+
+    .confirm-box p {
+      color: var(--muted);
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    /* Modal de leitura */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -278,36 +346,22 @@
       <p>E-mail temporário grátis • Sem cadastro • Expira em 7 dias</p>
     </header>
 
-    <div class="email-box">
-      <div class="email-display">
-        <span id="emailAddress">Gerando...</span>
-        <button class="btn btn-success" onclick="copyEmail()">Copiar</button>
-      </div>
+    <div class="top-actions">
+      <button class="btn btn-primary" onclick="addNewEmail()">+ Novo E-mail</button>
+      <button class="btn btn-secondary" onclick="refreshInbox()">Atualizar Caixa</button>
+    </div>
 
-      <div class="timer-box">
-        <div class="timer-header">
-          <span class="timer-label">⏱ Este e-mail expira em:</span>
-          <span class="timer-value" id="timerValue">--:--:--</span>
-        </div>
-        <div class="progress-bar">
-          <div class="progress-fill" id="progressFill" style="width: 100%"></div>
-        </div>
-      </div>
-
-      <div class="actions">
-        <button class="btn btn-primary" onclick="generateNewEmail()">🔄 Novo E-mail</button>
-        <button class="btn btn-secondary" onclick="refreshInbox()">Atualizar Caixa</button>
-        <button class="btn btn-secondary" onclick="changeEmail()">Alterar Nome</button>
-      </div>
+    <div class="email-list" id="emailList">
+      <!-- Cards de e-mail serão inseridos aqui -->
     </div>
 
     <div class="inbox">
       <div class="inbox-header">
         <h2>Caixa de Entrada</h2>
-        <span class="status" id="statusText">Aguardando e-mails...</span>
+        <span class="status" id="statusText">Selecione um e-mail</span>
       </div>
       <div class="messages" id="messagesList">
-        <div class="empty">Nenhuma mensagem ainda.<br>Os e-mails aparecem aqui automaticamente.</div>
+        <div class="empty">Selecione um e-mail acima para ver as mensagens.</div>
       </div>
     </div>
 
@@ -317,6 +371,19 @@
     </footer>
   </div>
 
+  <!-- Confirmação de apagar -->
+  <div class="confirm-overlay" id="confirmOverlay">
+    <div class="confirm-box">
+      <h3>Você tem certeza que quer apagar esse email?</h3>
+      <p>Essa ação não pode ser desfeita.</p>
+      <div class="confirm-actions">
+        <button class="btn btn-secondary" onclick="cancelDelete()">Cancelar</button>
+        <button class="btn btn-danger" onclick="confirmDelete()">Apagar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de leitura -->
   <div class="modal-overlay" id="modal">
     <div class="modal">
       <div class="modal-header">
@@ -333,31 +400,39 @@
   <script>
     const API = 'https://api.catchmail.io/api/v1';
     const DOMAIN = 'catchmail.io';
-    const DURATION_MS = 7 * 24 * 60 * 60 * 1000; // 7 dias
+    const DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
-    let currentEmail = '';
-    let createdAt = 0;
+    let emails = [];          // [{ id, address, createdAt }]
+    let activeId = null;
+    let deleteTargetId = null;
     let refreshInterval = null;
     let timerInterval = null;
 
-    // ===== Funções seguras de storage (evita o erro de sandbox) =====
+    // ===== Storage seguro =====
     function safeSet(key, value) {
-      try {
-        localStorage.setItem(key, value);
-      } catch (e) {
-        // Sandbox ou modo privado - ignora silenciosamente
-      }
+      try { localStorage.setItem(key, value); } catch (e) {}
     }
-
     function safeGet(key) {
-      try {
-        return localStorage.getItem(key);
-      } catch (e) {
-        return null;
-      }
+      try { return localStorage.getItem(key); } catch (e) { return null; }
     }
 
-    // Gera nome aleatório
+    function saveState() {
+      safeSet('tempmail_emails', JSON.stringify(emails));
+      safeSet('tempmail_active', activeId);
+    }
+
+    function loadState() {
+      try {
+        const raw = safeGet('tempmail_emails');
+        if (raw) {
+          emails = JSON.parse(raw);
+          activeId = safeGet('tempmail_active');
+          return emails.length > 0;
+        }
+      } catch (e) {}
+      return false;
+    }
+
     function randomName() {
       const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
       let name = '';
@@ -367,119 +442,177 @@
       return name;
     }
 
-    function saveState() {
-      safeSet('tempmail_email', currentEmail);
-      safeSet('tempmail_created', createdAt);
-    }
+    function addNewEmail() {
+      const id = Date.now().toString() + Math.random().toString(36).slice(2, 7);
+      const address = randomName() + '@' + DOMAIN;
+      const createdAt = Date.now();
 
-    function loadState() {
-      const email = safeGet('tempmail_email');
-      const created = safeGet('tempmail_created');
-      if (email && created) {
-        currentEmail = email;
-        createdAt = parseInt(created);
-        return true;
-      }
-      return false;
-    }
-
-    function generateNewEmail() {
-      currentEmail = randomName() + '@' + DOMAIN;
-      createdAt = Date.now();
+      emails.unshift({ id, address, createdAt }); // adiciona no topo
+      activeId = id;
       saveState();
-      document.getElementById('emailAddress').textContent = currentEmail;
-      updateTimer();
+      renderEmails();
       refreshInbox();
       startAutoRefresh();
     }
 
-    function changeEmail() {
-      const name = prompt('Digite o nome do e-mail (sem o @):', currentEmail.split('@')[0]);
-      if (name && name.trim()) {
-        currentEmail = name.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '') + '@' + DOMAIN;
-        createdAt = Date.now();
-        saveState();
-        document.getElementById('emailAddress').textContent = currentEmail;
-        updateTimer();
-        refreshInbox();
-      }
+    function selectEmail(id) {
+      activeId = id;
+      saveState();
+      renderEmails();
+      refreshInbox();
     }
 
-    function copyEmail() {
-      navigator.clipboard.writeText(currentEmail).then(() => {
-        const btn = event.target;
+    function askDelete(id, event) {
+      event.stopPropagation(); // não seleciona o card
+      deleteTargetId = id;
+      document.getElementById('confirmOverlay').classList.add('active');
+    }
+
+    function cancelDelete() {
+      deleteTargetId = null;
+      document.getElementById('confirmOverlay').classList.remove('active');
+    }
+
+    function confirmDelete() {
+      if (!deleteTargetId) return;
+
+      emails = emails.filter(e => e.id !== deleteTargetId);
+
+      if (activeId === deleteTargetId) {
+        activeId = emails.length > 0 ? emails[0].id : null;
+      }
+
+      deleteTargetId = null;
+      document.getElementById('confirmOverlay').classList.remove('active');
+      saveState();
+      renderEmails();
+      refreshInbox();
+    }
+
+    function copyEmail(address, event) {
+      event.stopPropagation();
+      navigator.clipboard.writeText(address).then(() => {
+        const btn = event.target.closest('button');
         const original = btn.textContent;
         btn.textContent = 'Copiado!';
-        setTimeout(() => btn.textContent = original, 1500);
+        setTimeout(() => btn.textContent = original, 1400);
       }).catch(() => {
-        // fallback antigo
-        const input = document.createElement('input');
-        input.value = currentEmail;
-        document.body.appendChild(input);
-        input.select();
-        document.execCommand('copy');
-        document.body.removeChild(input);
-        alert('E-mail copiado!');
+        alert('E-mail copiado: ' + address);
       });
     }
 
-    function updateTimer() {
-      const now = Date.now();
-      const remaining = Math.max(0, createdAt + DURATION_MS - now);
-      const percent = (remaining / DURATION_MS) * 100;
+    function renderEmails() {
+      const list = document.getElementById('emailList');
 
-      const days = Math.floor(remaining / (24 * 60 * 60 * 1000));
-      const hours = Math.floor((remaining % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
-      const mins = Math.floor((remaining % (60 * 60 * 1000)) / (60 * 1000));
-      const secs = Math.floor((remaining % (60 * 1000)) / 1000);
-
-      const timerEl = document.getElementById('timerValue');
-      const fillEl = document.getElementById('progressFill');
-
-      if (remaining <= 0) {
-        timerEl.textContent = 'Expirado!';
-        timerEl.className = 'timer-value danger';
-        fillEl.style.width = '0%';
-        fillEl.className = 'progress-fill danger';
-        generateNewEmail();
+      if (emails.length === 0) {
+        list.innerHTML = `
+          <div class="empty" style="padding: 30px; background: var(--card); border-radius: 16px; border: 1px solid var(--border);">
+            Nenhum e-mail ainda.<br>
+            Clique em <strong>+ Novo E-mail</strong> para começar.
+          </div>`;
         return;
       }
 
-      timerEl.textContent = `${days}d ${hours.toString().padStart(2,'0')}h ${mins.toString().padStart(2,'0')}m ${secs.toString().padStart(2,'0')}s`;
-      
-      fillEl.style.width = percent + '%';
-      
-      if (percent < 15) {
-        timerEl.className = 'timer-value danger';
-        fillEl.className = 'progress-fill danger';
-      } else if (percent < 40) {
-        timerEl.className = 'timer-value warning';
-        fillEl.className = 'progress-fill warning';
-      } else {
-        timerEl.className = 'timer-value';
-        fillEl.className = 'progress-fill';
-      }
+      list.innerHTML = emails.map(email => {
+        const isActive = email.id === activeId;
+        return `
+          <div class="email-card ${isActive ? 'active' : ''}" onclick="selectEmail('${email.id}')">
+            <div class="email-display">
+              <span>${email.address}</span>
+              <button class="btn btn-success" onclick="copyEmail('${email.address}', event)">Copiar</button>
+              <button class="btn btn-danger" onclick="askDelete('${email.id}', event)">Apagar</button>
+            </div>
+
+            <div class="timer-box">
+              <div class="timer-header">
+                <span class="timer-label">⏱ Expira em:</span>
+                <span class="timer-value" id="timer-${email.id}">--</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="progress-${email.id}" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateAllTimers();
     }
 
-    async function refreshInbox() {
-      if (!currentEmail) return;
-      
-      const status = document.getElementById('statusText');
-      status.textContent = 'Atualizando...';
+    function updateAllTimers() {
+      const now = Date.now();
 
-      try {
-        const res = await fetch(`${API}/mailbox?address=${encodeURIComponent(currentEmail)}`);
-        const data = await res.json();
+      emails.forEach(email => {
+        const remaining = Math.max(0, email.createdAt + DURATION_MS - now);
+        const percent = (remaining / DURATION_MS) * 100;
 
-        const list = document.getElementById('messagesList');
-        
-        if (!data.messages || data.messages.length === 0) {
-          list.innerHTML = `<div class="empty">Nenhuma mensagem ainda.<br>Os e-mails aparecem aqui automaticamente.</div>`;
-          status.textContent = 'Caixa vazia';
+        const days = Math.floor(remaining / (24 * 60 * 60 * 1000));
+        const hours = Math.floor((remaining % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
+        const mins = Math.floor((remaining % (60 * 60 * 1000)) / (60 * 1000));
+        const secs = Math.floor((remaining % (60 * 1000)) / 1000);
+
+        const timerEl = document.getElementById(`timer-${email.id}`);
+        const fillEl = document.getElementById(`progress-${email.id}`);
+
+        if (!timerEl || !fillEl) return;
+
+        if (remaining <= 0) {
+          timerEl.textContent = 'Expirado';
+          timerEl.className = 'timer-value danger';
+          fillEl.style.width = '0%';
+          fillEl.className = 'progress-fill danger';
+          // remove automaticamente
+          emails = emails.filter(e => e.id !== email.id);
+          if (activeId === email.id) {
+            activeId = emails.length > 0 ? emails[0].id : null;
+          }
+          saveState();
+          renderEmails();
           return;
         }
 
-        status.textContent = `${data.messages.length} mensagem(ns)`;
+        timerEl.textContent = `${days}d ${hours.toString().padStart(2,'0')}h ${mins.toString().padStart(2,'0')}m ${secs.toString().padStart(2,'0')}s`;
+        fillEl.style.width = percent + '%';
+
+        if (percent < 15) {
+          timerEl.className = 'timer-value danger';
+          fillEl.className = 'progress-fill danger';
+        } else if (percent < 40) {
+          timerEl.className = 'timer-value warning';
+          fillEl.className = 'progress-fill warning';
+        } else {
+          timerEl.className = 'timer-value';
+          fillEl.className = 'progress-fill';
+        }
+      });
+    }
+
+    async function refreshInbox() {
+      const status = document.getElementById('statusText');
+      const list = document.getElementById('messagesList');
+
+      if (!activeId) {
+        status.textContent = 'Selecione um e-mail';
+        list.innerHTML = `<div class="empty">Selecione um e-mail acima para ver as mensagens.</div>`;
+        return;
+      }
+
+      const email = emails.find(e => e.id === activeId);
+      if (!email) return;
+
+      status.textContent = 'Atualizando...';
+
+      try {
+        const res = await fetch(`${API}/mailbox?address=${encodeURIComponent(email.address)}`);
+        const data = await res.json();
+
+        if (!data.messages || data.messages.length === 0) {
+          list.innerHTML = `<div class="empty">Nenhuma mensagem ainda.<br>Os e-mails aparecem aqui automaticamente.</div>`;
+          status.textContent = 'Caixa vazia • ' + email.address;
+          return;
+        }
+
+        status.textContent = `${data.messages.length} mensagem(ns) • ${email.address}`;
 
         list.innerHTML = data.messages.map(msg => `
           <div class="message-item" onclick="openMessage('${msg.id}')">
@@ -495,8 +628,11 @@
     }
 
     async function openMessage(id) {
+      const email = emails.find(e => e.id === activeId);
+      if (!email) return;
+
       try {
-        const res = await fetch(`${API}/message/${id}?mailbox=${encodeURIComponent(currentEmail)}`);
+        const res = await fetch(`${API}/message/${id}?mailbox=${encodeURIComponent(email.address)}`);
         const msg = await res.json();
 
         document.getElementById('modalSubject').textContent = msg.subject || '(sem assunto)';
@@ -534,24 +670,25 @@
 
     function formatDate(iso) {
       if (!iso) return '';
-      const d = new Date(iso);
-      return d.toLocaleString('pt-BR');
+      return new Date(iso).toLocaleString('pt-BR');
     }
 
     // Inicialização
     if (loadState()) {
-      document.getElementById('emailAddress').textContent = currentEmail;
-      updateTimer();
+      renderEmails();
       refreshInbox();
       startAutoRefresh();
     } else {
-      generateNewEmail();
+      addNewEmail();
     }
 
-    timerInterval = setInterval(updateTimer, 1000);
+    timerInterval = setInterval(updateAllTimers, 1000);
 
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Escape') {
+        closeModal();
+        cancelDelete();
+      }
     });
   </script>
 </body>
