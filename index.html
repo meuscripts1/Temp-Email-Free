@@ -14,11 +14,13 @@
       --text: #e2e8f0;
       --muted: #94a3b8;
       --success: #22c55e;
-      --danger: #ef4444;
-      --warning: #f59e0b;
     }
 
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -36,7 +38,7 @@
 
     header {
       text-align: center;
-      margin-bottom: 28px;
+      margin-bottom: 32px;
     }
 
     header h1 {
@@ -45,17 +47,20 @@
       background: linear-gradient(135deg, #818cf8, #c084fc);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
-    header p { color: var(--muted); font-size: 0.95rem; }
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
 
     .email-box {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 22px;
-      margin-bottom: 20px;
+      padding: 24px;
+      margin-bottom: 24px;
       box-shadow: 0 4px 24px rgba(0,0,0,0.3);
     }
 
@@ -67,7 +72,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px 18px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       font-size: 1.15rem;
       font-weight: 500;
       word-break: break-all;
@@ -77,50 +82,6 @@
       flex: 1;
       color: #a5b4fc;
     }
-
-    /* Timer */
-    .timer-box {
-      background: #121218;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
-    }
-
-    .timer-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-size: 0.9rem;
-    }
-
-    .timer-label { color: var(--muted); }
-    .timer-value {
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--success);
-    }
-
-    .timer-value.warning { color: var(--warning); }
-    .timer-value.danger { color: var(--danger); }
-
-    .progress-bar {
-      height: 6px;
-      background: #2a2a35;
-      border-radius: 99px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #22c55e, #6366f1);
-      border-radius: 99px;
-      transition: width 1s linear;
-    }
-
-    .progress-fill.warning { background: linear-gradient(90deg, #f59e0b, #ef4444); }
-    .progress-fill.danger { background: var(--danger); }
 
     .btn {
       display: inline-flex;
@@ -136,17 +97,30 @@
       transition: all 0.2s;
     }
 
-    .btn-primary { background: var(--primary); color: white; }
-    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
 
     .btn-secondary {
       background: #2a2a35;
       color: var(--text);
       border: 1px solid var(--border);
     }
-    .btn-secondary:hover { background: #34344a; }
 
-    .btn-success { background: var(--success); color: white; }
+    .btn-secondary:hover {
+      background: #34344a;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
 
     .actions {
       display: flex;
@@ -165,28 +139,55 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 18px;
+      padding: 16px 20px;
       border-bottom: 1px solid var(--border);
       background: #16161e;
     }
 
-    .inbox-header h2 { font-size: 1.05rem; font-weight: 600; }
-    .status { font-size: 0.85rem; color: var(--muted); }
+    .inbox-header h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
 
-    .messages { max-height: 460px; overflow-y: auto; }
+    .status {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .messages {
+      max-height: 480px;
+      overflow-y: auto;
+    }
 
     .message-item {
-      padding: 14px 18px;
+      padding: 16px 20px;
       border-bottom: 1px solid var(--border);
       cursor: pointer;
       transition: background 0.15s;
     }
-    .message-item:hover { background: #1f1f2a; }
-    .message-item:last-child { border-bottom: none; }
 
-    .msg-from { font-weight: 600; margin-bottom: 3px; }
-    .msg-subject { color: var(--text); margin-bottom: 3px; }
-    .msg-date { font-size: 0.8rem; color: var(--muted); }
+    .message-item:hover {
+      background: #1f1f2a;
+    }
+
+    .message-item:last-child {
+      border-bottom: none;
+    }
+
+    .msg-from {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .msg-subject {
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .msg-date {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
 
     .empty {
       padding: 48px 20px;
@@ -198,348 +199,4 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.75);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 16px;
-    }
-
-    .modal-overlay.active { display: flex; }
-
-    .modal {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 700px;
-      max-height: 85vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .modal-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
-    .modal-header h3 { font-size: 1.1rem; }
-    .modal-meta { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
-
-    .modal-body {
-      padding: 20px;
-      overflow-y: auto;
-      flex: 1;
-    }
-
-    .modal-body pre {
-      white-space: pre-wrap;
-      word-break: break-word;
-      font-family: inherit;
-      font-size: 0.95rem;
-    }
-
-    .modal-body iframe {
-      width: 100%;
-      height: 400px;
-      border: none;
-      background: white;
-      border-radius: 8px;
-    }
-
-    .close-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 1.4rem;
-      cursor: pointer;
-      line-height: 1;
-    }
-    .close-btn:hover { color: white; }
-
-    footer {
-      text-align: center;
-      margin-top: 32px;
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    footer a { color: #818cf8; text-decoration: none; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <h1>Temp Mail BR</h1>
-      <p>E-mail temporário grátis • Sem cadastro • Expira em 7 dias</p>
-    </header>
-
-    <div class="email-box">
-      <div class="email-display">
-        <span id="emailAddress">Gerando...</span>
-        <button class="btn btn-success" onclick="copyEmail()">Copiar</button>
-      </div>
-
-      <!-- Timer de expiração -->
-      <div class="timer-box">
-        <div class="timer-header">
-          <span class="timer-label">⏱ Este e-mail expira em:</span>
-          <span class="timer-value" id="timerValue">--:--:--</span>
-        </div>
-        <div class="progress-bar">
-          <div class="progress-fill" id="progressFill" style="width: 100%"></div>
-        </div>
-      </div>
-
-      <div class="actions">
-        <button class="btn btn-primary" onclick="generateNewEmail()">🔄 Novo E-mail</button>
-        <button class="btn btn-secondary" onclick="refreshInbox()">Atualizar Caixa</button>
-        <button class="btn btn-secondary" onclick="changeEmail()">Alterar Nome</button>
-      </div>
-    </div>
-
-    <div class="inbox">
-      <div class="inbox-header">
-        <h2>Caixa de Entrada</h2>
-        <span class="status" id="statusText">Aguardando e-mails...</span>
-      </div>
-      <div class="messages" id="messagesList">
-        <div class="empty">Nenhuma mensagem ainda.<br>Os e-mails aparecem aqui automaticamente.</div>
-      </div>
-    </div>
-
-    <footer>
-      Powered by <a href="https://catchmail.io" target="_blank">Catchmail</a> • 
-      E-mails são apagados automaticamente após 7 dias
-    </footer>
-  </div>
-
-  <!-- Modal de leitura -->
-  <div class="modal-overlay" id="modal">
-    <div class="modal">
-      <div class="modal-header">
-        <div>
-          <h3 id="modalSubject">Assunto</h3>
-          <div class="modal-meta" id="modalMeta"></div>
-        </div>
-        <button class="close-btn" onclick="closeModal()">×</button>
-      </div>
-      <div class="modal-body" id="modalBody"></div>
-    </div>
-  </div>
-
-  <script>
-    const API = 'https://api.catchmail.io/api/v1';
-    const DOMAIN = 'catchmail.io';
-    const DURATION_MS = 7 * 24 * 60 * 60 * 1000; // 7 dias
-
-    let currentEmail = '';
-    let createdAt = 0;
-    let refreshInterval = null;
-    let timerInterval = null;
-
-    // Gera nome aleatório
-    function randomName() {
-      const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-      let name = '';
-      for (let i = 0; i < 10; i++) {
-        name += chars[Math.floor(Math.random() * chars.length)];
-      }
-      return name;
-    }
-
-    // Salva / carrega do localStorage
-    function saveState() {
-      localStorage.setItem('tempmail_email', currentEmail);
-      localStorage.setItem('tempmail_created', createdAt);
-    }
-
-    function loadState() {
-      const email = localStorage.getItem('tempmail_email');
-      const created = localStorage.getItem('tempmail_created');
-      if (email && created) {
-        currentEmail = email;
-        createdAt = parseInt(created);
-        return true;
-      }
-      return false;
-    }
-
-    // Gera novo e-mail
-    function generateNewEmail() {
-      currentEmail = randomName() + '@' + DOMAIN;
-      createdAt = Date.now();
-      saveState();
-      document.getElementById('emailAddress').textContent = currentEmail;
-      updateTimer();
-      refreshInbox();
-      startAutoRefresh();
-    }
-
-    // Alterar nome manualmente
-    function changeEmail() {
-      const name = prompt('Digite o nome do e-mail (sem o @):', currentEmail.split('@')[0]);
-      if (name && name.trim()) {
-        currentEmail = name.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '') + '@' + DOMAIN;
-        createdAt = Date.now(); // reseta o timer
-        saveState();
-        document.getElementById('emailAddress').textContent = currentEmail;
-        updateTimer();
-        refreshInbox();
-      }
-    }
-
-    // Copia e-mail
-    function copyEmail() {
-      navigator.clipboard.writeText(currentEmail).then(() => {
-        const btn = event.target;
-        const original = btn.textContent;
-        btn.textContent = 'Copiado!';
-        setTimeout(() => btn.textContent = original, 1500);
-      });
-    }
-
-    // Timer visual
-    function updateTimer() {
-      const now = Date.now();
-      const remaining = Math.max(0, createdAt + DURATION_MS - now);
-      const percent = (remaining / DURATION_MS) * 100;
-
-      const days = Math.floor(remaining / (24 * 60 * 60 * 1000));
-      const hours = Math.floor((remaining % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
-      const mins = Math.floor((remaining % (60 * 60 * 1000)) / (60 * 1000));
-      const secs = Math.floor((remaining % (60 * 1000)) / 1000);
-
-      const timerEl = document.getElementById('timerValue');
-      const fillEl = document.getElementById('progressFill');
-
-      if (remaining <= 0) {
-        timerEl.textContent = 'Expirado!';
-        timerEl.className = 'timer-value danger';
-        fillEl.style.width = '0%';
-        fillEl.className = 'progress-fill danger';
-        generateNewEmail(); // gera novo automaticamente
-        return;
-      }
-
-      timerEl.textContent = `${days}d ${hours.toString().padStart(2,'0')}h ${mins.toString().padStart(2,'0')}m ${secs.toString().padStart(2,'0')}s`;
-      
-      fillEl.style.width = percent + '%';
-      
-      if (percent < 15) {
-        timerEl.className = 'timer-value danger';
-        fillEl.className = 'progress-fill danger';
-      } else if (percent < 40) {
-        timerEl.className = 'timer-value warning';
-        fillEl.className = 'progress-fill warning';
-      } else {
-        timerEl.className = 'timer-value';
-        fillEl.className = 'progress-fill';
-      }
-    }
-
-    // Busca mensagens
-    async function refreshInbox() {
-      if (!currentEmail) return;
-      
-      const status = document.getElementById('statusText');
-      status.textContent = 'Atualizando...';
-
-      try {
-        const res = await fetch(`${API}/mailbox?address=${encodeURIComponent(currentEmail)}`);
-        const data = await res.json();
-
-        const list = document.getElementById('messagesList');
-        
-        if (!data.messages || data.messages.length === 0) {
-          list.innerHTML = `<div class="empty">Nenhuma mensagem ainda.<br>Os e-mails aparecem aqui automaticamente.</div>`;
-          status.textContent = 'Caixa vazia';
-          return;
-        }
-
-        status.textContent = `${data.messages.length} mensagem(ns)`;
-
-        list.innerHTML = data.messages.map(msg => `
-          <div class="message-item" onclick="openMessage('${msg.id}')">
-            <div class="msg-from">${escapeHtml(msg.from || 'Desconhecido')}</div>
-            <div class="msg-subject">${escapeHtml(msg.subject || '(sem assunto)')}</div>
-            <div class="msg-date">${formatDate(msg.date)}</div>
-          </div>
-        `).join('');
-      } catch (err) {
-        console.error(err);
-        status.textContent = 'Erro ao atualizar';
-      }
-    }
-
-    // Abre mensagem completa
-    async function openMessage(id) {
-      try {
-        const res = await fetch(`${API}/message/${id}?mailbox=${encodeURIComponent(currentEmail)}`);
-        const msg = await res.json();
-
-        document.getElementById('modalSubject').textContent = msg.subject || '(sem assunto)';
-        document.getElementById('modalMeta').textContent = 
-          `De: ${msg.from || 'Desconhecido'} • ${formatDate(msg.date)}`;
-
-        const body = document.getElementById('modalBody');
-        
-        if (msg.body?.html) {
-          body.innerHTML = `<iframe srcdoc="${escapeHtml(msg.body.html)}"></iframe>`;
-        } else {
-          body.innerHTML = `<pre>${escapeHtml(msg.body?.text || 'Sem conteúdo')}</pre>`;
-        }
-
-        document.getElementById('modal').classList.add('active');
-      } catch (err) {
-        alert('Erro ao abrir a mensagem');
-      }
-    }
-
-    function closeModal() {
-      document.getElementById('modal').classList.remove('active');
-    }
-
-    function startAutoRefresh() {
-      if (refreshInterval) clearInterval(refreshInterval);
-      refreshInterval = setInterval(refreshInbox, 8000);
-    }
-
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
-
-    function formatDate(iso) {
-      if (!iso) return '';
-      const d = new Date(iso);
-      return d.toLocaleString('pt-BR');
-    }
-
-    // Inicialização
-    if (loadState()) {
-      document.getElementById('emailAddress').textContent = currentEmail;
-      updateTimer();
-      refreshInbox();
-      startAutoRefresh();
-    } else {
-      generateNewEmail();
-    }
-
-    // Atualiza o timer a cada segundo
-    timerInterval = setInterval(updateTimer, 1000);
-
-    // Fecha modal com ESC
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeModal();
-    });
-  </script>
-</body>
-</html>
+     
