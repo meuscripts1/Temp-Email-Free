@@ -53,9 +53,24 @@
     .top-actions {
       display: flex;
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
+      align-items: center;
     }
+
+    .domain-select {
+      background: #2a2a35;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .domain-select:focus { border-color: var(--primary); }
 
     .email-list {
       display: flex;
@@ -306,10 +321,20 @@
   <div class="container">
     <header>
       <h1>Temp Mail BR</h1>
-      <p>E-mail temporário grátis • Sem cadastro • Expira em 7 dias</p>
+      <p>E-mail temporário • Vários provedores • Caixa muda conforme o e-mail selecionado</p>
     </header>
 
     <div class="top-actions">
+      <select class="domain-select" id="domainSelect">
+        <option value="catchmail.io">catchmail.io</option>
+        <option value="sharklasers.com">sharklasers.com</option>
+        <option value="guerrillamail.com">guerrillamail.com</option>
+        <option value="grr.la">grr.la</option>
+        <option value="guerrillamailblock.com">guerrillamailblock.com</option>
+        <option value="pokemail.net">pokemail.net</option>
+        <option value="spam4.me">spam4.me</option>
+      </select>
+
       <button class="btn btn-primary" onclick="addNewEmail()">+ Novo E-mail</button>
       <button class="btn btn-secondary" onclick="refreshInbox(true)">🔄 Atualizar Agora</button>
     </div>
@@ -322,13 +347,12 @@
         <span class="status" id="statusText">Selecione um e-mail</span>
       </div>
       <div class="messages" id="messagesList">
-        <div class="empty">Selecione um e-mail acima para ver as mensagens.<br><br>
-        <small>Obs: E-mails podem demorar de 30 segundos até 2 minutos para aparecer.</small></div>
+        <div class="empty">Selecione um e-mail acima para ver as mensagens.</div>
       </div>
     </div>
 
     <footer>
-      Powered by Catchmail • Atualiza a cada 4 segundos
+      Catchmail + Guerrilla Mail • A caixa muda automaticamente conforme o e-mail selecionado
     </footer>
   </div>
 
@@ -359,11 +383,17 @@
   </div>
 
   <script>
-    // Proxy mais confiável
     const PROXY = 'https://corsproxy.io/?';
-    const API = 'https://api.catchmail.io/api/v1';
-    const DOMAIN = 'catchmail.io';
+    const CATCHMAIL_API = 'https://api.catchmail.io/api/v1';
+    const GUERRILLA_API = 'https://api.guerrillamail.com/ajax.php';
     const DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+
+    // Domínios do Guerrilla Mail
+    const GUERRILLA_DOMAINS = [
+      'sharklasers.com', 'guerrillamail.com', 'grr.la',
+      'guerrillamailblock.com', 'pokemail.net', 'spam4.me',
+      'guerrillamail.net', 'guerrillamail.org'
+    ];
 
     let emails = [];
     let activeId = null;
@@ -405,17 +435,59 @@
       return name;
     }
 
-    function addNewEmail() {
-      const id = Date.now().toString() + Math.random().toString(36).slice(2, 7);
-      const address = randomName() + '@' + DOMAIN;
-      const createdAt = Date.now();
+    function isGuerrilla(domain) {
+      return GUERRILLA_DOMAINS.includes(domain);
+    }
 
-      emails.unshift({ id, address, createdAt });
-      activeId = id;
-      saveState();
-      renderEmails();
-      refreshInbox(true);
-      startAutoRefresh();
+    async function fetchWithProxy(url) {
+      const proxyUrl = PROXY + encodeURIComponent(url);
+      const res = await fetch(proxyUrl);
+      if (!res.ok) throw new Error('Erro na requisição');
+      return res.json();
+    }
+
+    // ===== Criar e-mail =====
+    async function addNewEmail() {
+      const domain = document.getElementById('domainSelect').value;
+      const id = Date.now().toString() + Math.random().toString(36).slice(2, 7);
+      const local = randomName();
+      let address = local + '@' + domain;
+      let sidToken = null;
+      let provider = 'catchmail';
+
+      try {
+        if (isGuerrilla(domain)) {
+          // Cria sessão no Guerrilla
+          const data = await fetchWithProxy(`${GUERRILLA_API}?f=get_email_address&lang=en`);
+          sidToken = data.sid_token;
+          
+          // Tenta definir o nome que queremos
+          await fetchWithProxy(`${GUERRILLA_API}?f=set_email_user&email_user=${local}&sid_token=${sidToken}`);
+          
+          // Pega o e-mail final que o Guerrilla aceitou
+          const check = await fetchWithProxy(`${GUERRILLA_API}?f=get_email_address&sid_token=${sidToken}`);
+          address = check.email_addr || address;
+          provider = 'guerrilla';
+        }
+
+        emails.unshift({
+          id,
+          address,
+          createdAt: Date.now(),
+          domain,
+          provider,
+          sidToken
+        });
+
+        activeId = id;
+        saveState();
+        renderEmails();
+        refreshInbox(true);
+        startAutoRefresh();
+      } catch (err) {
+        console.error(err);
+        alert('Erro ao criar e-mail. Tente novamente.');
+      }
     }
 
     function selectEmail(id) {
@@ -456,7 +528,7 @@
         const original = btn.textContent;
         btn.textContent = 'Copiado!';
         setTimeout(() => btn.textContent = original, 1400);
-      }).catch(() => alert('E-mail: ' + address));
+      }).catch(() => alert(address));
     }
 
     function renderEmails() {
@@ -466,7 +538,7 @@
         list.innerHTML = `
           <div class="empty" style="padding: 30px; background: var(--card); border-radius: 16px; border: 1px solid var(--border);">
             Nenhum e-mail ainda.<br>
-            Clique em <strong>+ Novo E-mail</strong> para começar.
+            Escolha um domínio e clique em <strong>+ Novo E-mail</strong>
           </div>`;
         return;
       }
@@ -539,23 +611,16 @@
       });
     }
 
-    async function fetchWithProxy(url) {
-      const proxyUrl = PROXY + encodeURIComponent(url);
-      const res = await fetch(proxyUrl);
-      if (!res.ok) throw new Error('Erro na requisição');
-      return res.json();
-    }
-
+    // ===== Caixa de entrada (muda conforme o e-mail selecionado) =====
     async function refreshInbox(force = false) {
       if (isRefreshing && !force) return;
-      
+
       const status = document.getElementById('statusText');
       const list = document.getElementById('messagesList');
 
       if (!activeId) {
         status.textContent = 'Selecione um e-mail';
-        list.innerHTML = `<div class="empty">Selecione um e-mail acima para ver as mensagens.<br><br>
-        <small>Obs: E-mails podem demorar de 30 segundos até 2 minutos para aparecer.</small></div>`;
+        list.innerHTML = `<div class="empty">Selecione um e-mail acima para ver as mensagens.</div>`;
         return;
       }
 
@@ -566,18 +631,42 @@
       status.textContent = 'Atualizando...';
 
       try {
-        const data = await fetchWithProxy(`${API}/mailbox?address=${encodeURIComponent(email.address)}`);
+        let messages = [];
 
-        if (!data.messages || data.messages.length === 0) {
-          list.innerHTML = `<div class="empty">Nenhuma mensagem ainda.<br><br>
-          <small>Os e-mails geralmente demoram de 30s a 2 minutos para chegar.<br>
-          O site está verificando a cada 4 segundos.</small></div>`;
-          status.textContent = 'Aguardando e-mails... • ' + email.address;
+        if (email.provider === 'catchmail') {
+          // Catchmail
+          const data = await fetchWithProxy(`${CATCHMAIL_API}/mailbox?address=${encodeURIComponent(email.address)}`);
+          messages = (data.messages || []).map(m => ({
+            id: m.id,
+            from: m.from,
+            subject: m.subject,
+            date: m.date
+          }));
         } else {
-          status.textContent = `${data.messages.length} mensagem(ns) • ${email.address}`;
+          // Guerrilla Mail
+          if (!email.sidToken) throw new Error('Sem token');
+          
+          const data = await fetchWithProxy(`${GUERRILLA_API}?f=check_email&sid_token=${email.sidToken}&seq=0`);
+          
+          if (data.list && Array.isArray(data.list)) {
+            messages = data.list.map(m => ({
+              id: m.mail_id,
+              from: m.mail_from,
+              subject: m.mail_subject,
+              date: new Date(m.mail_timestamp * 1000).toISOString()
+            }));
+          }
+        }
 
-          list.innerHTML = data.messages.map(msg => `
-            <div class="message-item" onclick="openMessage('${msg.id}')">
+        if (messages.length === 0) {
+          list.innerHTML = `<div class="empty">Nenhuma mensagem ainda.<br><br>
+          <small>A caixa está mostrando apenas os e-mails de:<br>
+          <b>${email.address}</b></small></div>`;
+          status.textContent = 'Aguardando... • ' + email.address;
+        } else {
+          status.textContent = `${messages.length} mensagem(ns) • ${email.address}`;
+          list.innerHTML = messages.map(msg => `
+            <div class="message-item" onclick="openMessage('${msg.id}', '${email.provider}')">
               <div class="msg-from">${escapeHtml(msg.from || 'Desconhecido')}</div>
               <div class="msg-subject">${escapeHtml(msg.subject || '(sem assunto)')}</div>
               <div class="msg-date">${formatDate(msg.date)}</div>
@@ -586,29 +675,45 @@
         }
       } catch (err) {
         console.error(err);
-        status.textContent = 'Erro ao atualizar • tentando novamente...';
+        status.textContent = 'Erro ao atualizar • ' + email.address;
+        list.innerHTML = `<div class="empty">Erro ao carregar mensagens deste e-mail.<br>Tente atualizar novamente.</div>`;
       } finally {
         isRefreshing = false;
       }
     }
 
-    async function openMessage(id) {
+    async function openMessage(id, provider) {
       const email = emails.find(e => e.id === activeId);
       if (!email) return;
 
       try {
-        const msg = await fetchWithProxy(`${API}/message/${id}?mailbox=${encodeURIComponent(email.address)}`);
+        let subject = '', from = '', date = '', bodyText = '', bodyHtml = '';
 
-        document.getElementById('modalSubject').textContent = msg.subject || '(sem assunto)';
-        document.getElementById('modalMeta').textContent = 
-          `De: ${msg.from || 'Desconhecido'} • ${formatDate(msg.date)}`;
+        if (provider === 'catchmail') {
+          const msg = await fetchWithProxy(`${CATCHMAIL_API}/message/${id}?mailbox=${encodeURIComponent(email.address)}`);
+          subject = msg.subject || '(sem assunto)';
+          from = msg.from || 'Desconhecido';
+          date = msg.date;
+          bodyText = msg.body?.text || '';
+          bodyHtml = msg.body?.html || '';
+        } else {
+          // Guerrilla
+          const msg = await fetchWithProxy(`${GUERRILLA_API}?f=fetch_email&sid_token=${email.sidToken}&email_id=${id}`);
+          subject = msg.mail_subject || '(sem assunto)';
+          from = msg.mail_from || 'Desconhecido';
+          date = new Date(msg.mail_timestamp * 1000).toISOString();
+          bodyText = msg.mail_body || '';
+          bodyHtml = msg.mail_body || '';
+        }
+
+        document.getElementById('modalSubject').textContent = subject;
+        document.getElementById('modalMeta').textContent = `De: ${from} • ${formatDate(date)}`;
 
         const body = document.getElementById('modalBody');
-        
-        if (msg.body?.html) {
-          body.innerHTML = `<iframe srcdoc="${escapeHtml(msg.body.html)}"></iframe>`;
+        if (bodyHtml && bodyHtml.includes('<')) {
+          body.innerHTML = `<iframe srcdoc="${escapeHtml(bodyHtml)}"></iframe>`;
         } else {
-          body.innerHTML = `<pre>${escapeHtml(msg.body?.text || 'Sem conteúdo')}</pre>`;
+          body.innerHTML = `<pre>${escapeHtml(bodyText || 'Sem conteúdo')}</pre>`;
         }
 
         document.getElementById('modal').classList.add('active');
@@ -623,12 +728,12 @@
 
     function startAutoRefresh() {
       if (refreshInterval) clearInterval(refreshInterval);
-      refreshInterval = setInterval(() => refreshInbox(false), 4000); // a cada 4 segundos
+      refreshInterval = setInterval(() => refreshInbox(false), 5000);
     }
 
     function escapeHtml(text) {
       const div = document.createElement('div');
-      div.textContent = text;
+      div.textContent = text || '';
       return div.innerHTML;
     }
 
