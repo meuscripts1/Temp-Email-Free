@@ -300,8 +300,6 @@
       color: var(--muted);
       font-size: 0.85rem;
     }
-
-    footer a { color: #818cf8; text-decoration: none; }
   </style>
 </head>
 <body>
@@ -313,7 +311,7 @@
 
     <div class="top-actions">
       <button class="btn btn-primary" onclick="addNewEmail()">+ Novo E-mail</button>
-      <button class="btn btn-secondary" onclick="refreshInbox()">Atualizar Caixa</button>
+      <button class="btn btn-secondary" onclick="refreshInbox(true)">🔄 Atualizar Agora</button>
     </div>
 
     <div class="email-list" id="emailList"></div>
@@ -324,12 +322,13 @@
         <span class="status" id="statusText">Selecione um e-mail</span>
       </div>
       <div class="messages" id="messagesList">
-        <div class="empty">Selecione um e-mail acima para ver as mensagens.</div>
+        <div class="empty">Selecione um e-mail acima para ver as mensagens.<br><br>
+        <small>Obs: E-mails podem demorar de 30 segundos até 2 minutos para aparecer.</small></div>
       </div>
     </div>
 
     <footer>
-      Powered by Catchmail • E-mails são apagados após 7 dias
+      Powered by Catchmail • Atualiza a cada 4 segundos
     </footer>
   </div>
 
@@ -360,7 +359,7 @@
   </div>
 
   <script>
-    // ========== PROXY PARA CONTORNAR CORS ==========
+    // Proxy mais confiável
     const PROXY = 'https://corsproxy.io/?';
     const API = 'https://api.catchmail.io/api/v1';
     const DOMAIN = 'catchmail.io';
@@ -371,6 +370,7 @@
     let deleteTargetId = null;
     let refreshInterval = null;
     let timerInterval = null;
+    let isRefreshing = false;
 
     function safeSet(key, value) {
       try { localStorage.setItem(key, value); } catch (e) {}
@@ -414,7 +414,7 @@
       activeId = id;
       saveState();
       renderEmails();
-      refreshInbox();
+      refreshInbox(true);
       startAutoRefresh();
     }
 
@@ -422,7 +422,7 @@
       activeId = id;
       saveState();
       renderEmails();
-      refreshInbox();
+      refreshInbox(true);
     }
 
     function askDelete(id, event) {
@@ -539,7 +539,6 @@
       });
     }
 
-    // ========== FUNÇÃO QUE USA O PROXY ==========
     async function fetchWithProxy(url) {
       const proxyUrl = PROXY + encodeURIComponent(url);
       const res = await fetch(proxyUrl);
@@ -547,42 +546,49 @@
       return res.json();
     }
 
-    async function refreshInbox() {
+    async function refreshInbox(force = false) {
+      if (isRefreshing && !force) return;
+      
       const status = document.getElementById('statusText');
       const list = document.getElementById('messagesList');
 
       if (!activeId) {
         status.textContent = 'Selecione um e-mail';
-        list.innerHTML = `<div class="empty">Selecione um e-mail acima para ver as mensagens.</div>`;
+        list.innerHTML = `<div class="empty">Selecione um e-mail acima para ver as mensagens.<br><br>
+        <small>Obs: E-mails podem demorar de 30 segundos até 2 minutos para aparecer.</small></div>`;
         return;
       }
 
       const email = emails.find(e => e.id === activeId);
       if (!email) return;
 
+      isRefreshing = true;
       status.textContent = 'Atualizando...';
 
       try {
         const data = await fetchWithProxy(`${API}/mailbox?address=${encodeURIComponent(email.address)}`);
 
         if (!data.messages || data.messages.length === 0) {
-          list.innerHTML = `<div class="empty">Nenhuma mensagem ainda.<br>Os e-mails aparecem aqui automaticamente.</div>`;
-          status.textContent = 'Caixa vazia • ' + email.address;
-          return;
+          list.innerHTML = `<div class="empty">Nenhuma mensagem ainda.<br><br>
+          <small>Os e-mails geralmente demoram de 30s a 2 minutos para chegar.<br>
+          O site está verificando a cada 4 segundos.</small></div>`;
+          status.textContent = 'Aguardando e-mails... • ' + email.address;
+        } else {
+          status.textContent = `${data.messages.length} mensagem(ns) • ${email.address}`;
+
+          list.innerHTML = data.messages.map(msg => `
+            <div class="message-item" onclick="openMessage('${msg.id}')">
+              <div class="msg-from">${escapeHtml(msg.from || 'Desconhecido')}</div>
+              <div class="msg-subject">${escapeHtml(msg.subject || '(sem assunto)')}</div>
+              <div class="msg-date">${formatDate(msg.date)}</div>
+            </div>
+          `).join('');
         }
-
-        status.textContent = `${data.messages.length} mensagem(ns) • ${email.address}`;
-
-        list.innerHTML = data.messages.map(msg => `
-          <div class="message-item" onclick="openMessage('${msg.id}')">
-            <div class="msg-from">${escapeHtml(msg.from || 'Desconhecido')}</div>
-            <div class="msg-subject">${escapeHtml(msg.subject || '(sem assunto)')}</div>
-            <div class="msg-date">${formatDate(msg.date)}</div>
-          </div>
-        `).join('');
       } catch (err) {
         console.error(err);
-        status.textContent = 'Erro ao atualizar (tente novamente)';
+        status.textContent = 'Erro ao atualizar • tentando novamente...';
+      } finally {
+        isRefreshing = false;
       }
     }
 
@@ -617,7 +623,7 @@
 
     function startAutoRefresh() {
       if (refreshInterval) clearInterval(refreshInterval);
-      refreshInterval = setInterval(refreshInbox, 10000);
+      refreshInterval = setInterval(() => refreshInbox(false), 4000); // a cada 4 segundos
     }
 
     function escapeHtml(text) {
@@ -634,7 +640,7 @@
     // Inicialização
     if (loadState()) {
       renderEmails();
-      refreshInbox();
+      refreshInbox(true);
       startAutoRefresh();
     } else {
       addNewEmail();
