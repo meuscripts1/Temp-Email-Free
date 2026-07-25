@@ -491,11 +491,22 @@
     }
 
     function selectEmail(id) {
-      activeId = id;
-      saveState();
-      renderEmails();
-      refreshInbox(true);
+  activeId = id;
+  saveState();
+
+  // Atualiza o seletor de domínio para o domínio do e-mail clicado
+  const email = emails.find(e => e.id === id);
+  if (email) {
+    const select = document.getElementById('domainSelect');
+    const optionExists = [...select.options].some(opt => opt.value === email.domain);
+    if (optionExists) {
+      select.value = email.domain;
     }
+  }
+
+  renderEmails();
+  refreshInbox(true);
+}
 
     function askDelete(id, event) {
       event.stopPropagation();
